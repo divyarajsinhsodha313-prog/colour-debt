@@ -988,7 +988,7 @@ $('shopBackBtn').addEventListener('click', () => setScreen('START'));
 $('trainingBtn').addEventListener('click', () => setScreen('TRAINING'));
 $('trainingGoBtn').addEventListener('click', startTraining);
 $('trainingIntroBackBtn').addEventListener('click', () => setScreen('START'));
-$('trainingDoneBtn').addEventListener('click', () => setScreen(S.dailyRewardPending ? 'DAILY_REWARD' : 'START'));
+$('trainingDoneBtn').addEventListener('click', () => { run.difficulty = run.difficulty || 'EASY'; setScreen('LEVEL_SELECT'); });
 $('profileBtn').addEventListener('click', () => setScreen('PROFILE'));
 $('profileBackBtn').addEventListener('click', () => setScreen('START'));
 $('logoutBtn').addEventListener('click', async () => {
