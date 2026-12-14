@@ -562,7 +562,7 @@ def api_name():
     if len(password) < 4:
         return jsonify({"ok": False, "error": "Please set a password of at least 4 characters."}), 400
     if _db_user_exists(name):
-        return jsonify({"ok": False, "error": "This name is already taken! If you played before, enter your password below and press Login."}), 409
+        return jsonify({"ok": False, "error": "This name is already taken! Please choose another name. If this is your account, type your password and press Login."}), 409
     session["username"] = name
     saved = load_save()
     saved["username"] = name
@@ -615,20 +615,6 @@ def api_logout():
     # on the same browser. Each player's file stays separate.
     session.pop("username", None)
     return jsonify({"ok": True, "state": public_state(default_save())})
-
-
-@app.route("/api/users")
-def api_users():
-    # I send only the names here (not the full data) so the
-    # login screen can show the list of existing players.
-    # Names come from the game.db database, not the old files.
-    try:
-        con = get_db()
-        rows = con.execute("SELECT username FROM users").fetchall()
-        con.close()
-        return jsonify({"ok": True, "users": sorted([r["username"] for r in rows])})
-    except OSError:
-        return jsonify({"ok": True, "users": []})
 
 
 @app.route("/api/training-seen", methods=["POST"])
