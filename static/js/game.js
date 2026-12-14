@@ -333,6 +333,11 @@ async function updatePlaying() {
       run.lives = S.startingLives;
       clearCubes();
     } else if (run.score >= S.trainingLevel.targetScore) {
+      // Lock: only ONE call. Without this the frame loop runs this block
+      // again and again while the server is replying, and every late reply
+      // opened the TRAINING_COMPLETE screen again after Continue was clicked.
+      if (run.ending) return;
+      run.ending = true;
       await api('/api/training-seen', {});
       setScreen('TRAINING_COMPLETE');
     }
@@ -791,29 +796,12 @@ async function renderShop() {
   }
 }
 
-async function renderSavedUsers() {
+// Login page no longer shows the list of all players (privacy).
+// The player types their own name; if the name is already taken the
+// server sends an error message and it is shown in #nameError.
+function renderSavedUsers() {
   const box = $('savedUsersList');
-  if (!box) return;
-  box.innerHTML = '';
-  try {
-    const res = await fetch('/api/users');
-    const data = await res.json();
-    (data.users || []).forEach((u) => {
-      const b = document.createElement('button');
-      b.className = 'shopBtnSmall';
-      b.style.cssText = 'background:#50556a;color:#fff;padding:8px 14px;';
-      b.textContent = '👤 ' + u;
-      // Clicking a name only fills the box — login needs the password + Login button.
-      // So nobody can open someone else's account by just clicking their name.
-      b.addEventListener('click', () => {
-        $('nameInput').value = u;
-        $('nameError').textContent = 'Now type your password above and press Login.';
-        const pw = $('passwordInput');
-        if (pw) pw.focus();
-      });
-      box.appendChild(b);
-    });
-  } catch (e) {}
+  if (box) box.innerHTML = '';
 }
 
 function renderProfile() {
@@ -988,7 +976,12 @@ $('shopBackBtn').addEventListener('click', () => setScreen('START'));
 $('trainingBtn').addEventListener('click', () => setScreen('TRAINING'));
 $('trainingGoBtn').addEventListener('click', startTraining);
 $('trainingIntroBackBtn').addEventListener('click', () => setScreen('START'));
-$('trainingDoneBtn').addEventListener('click', () => setScreen(S.dailyRewardPending ? 'DAILY_REWARD' : 'START'));
+$('trainingDoneBtn').addEventListener('click', () => {
+  run.isTraining = false;
+  run.ending = false;
+  run.difficulty = run.difficulty || 'EASY';
+  setScreen('LEVEL_SELECT');
+});
 $('profileBtn').addEventListener('click', () => setScreen('PROFILE'));
 $('profileBackBtn').addEventListener('click', () => setScreen('START'));
 $('logoutBtn').addEventListener('click', async () => {
